@@ -1,0 +1,18 @@
+# 仅测试 profile 使用：连接 sql/mysql/ledger/test-mysql.ps1 引导的隔离临时 MySQL 8 测试库。
+# 变量由仓库外的 test-db.env.ps1 提供（不含任何硬编码口令）；未设置时上下文启动失败即为预期，说明尚未初始化测试库。
+spring:
+  datasource:
+    url: ${BANK_LEDGER_TEST_DB_URL}
+    username: ${BANK_LEDGER_TEST_DB_USER}
+    password: ${BANK_LEDGER_TEST_DB_PASSWORD}
+    hikari:
+      # A05：测试 JVM 内多个 Spring 上下文缓存各自连接池；仅测试 profile 调小池上限，避免超过临时实例 max_connections
+      maximum-pool-size: 6
+# A04：历史账务回归在 test profile 明确关闭鉴权适配层（仅测试类路径配置；主配置 application.yml 默认 enforce=true 且无测试密钥）。
+# A04 鉴权/授权回归通过显式属性 enforce=true + 测试专用密钥单独启动上下文验证。
+bank:
+  auth:
+    enforce: false
+  crypto:
+    # A05：历史账务回归（test profile）使用显式关闭；A05 敏感字段回归以动态属性单独开启并指向运行时临时密钥目录
+    require: false

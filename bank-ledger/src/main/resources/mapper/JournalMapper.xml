@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bank.ledger.repository.JournalMapper">
+
+    <resultMap id="JournalMap" type="com.example.bank.ledger.repository.entity.JournalEntity">
+        <id column="journal_no" property="journalNo"/>
+        <result column="biz_date" property="bizDate"/>
+        <result column="journal_type" property="journalType"/>
+        <result column="biz_no" property="bizNo"/>
+        <result column="client_id" property="clientId"/>
+        <result column="trace_id" property="traceId"/>
+        <result column="recorded_at" property="recordedAt"/>
+    </resultMap>
+
+    <sql id="JournalColumns">
+        journal_no, biz_date, journal_type, biz_no, client_id, trace_id, recorded_at
+    </sql>
+
+    <insert id="insert">
+        INSERT INTO journal (journal_no, biz_date, journal_type, biz_no, client_id, trace_id, recorded_at)
+        VALUES (#{journalNo}, #{bizDate}, #{journalType}, #{bizNo}, #{clientId}, #{traceId}, #{recordedAt})
+    </insert>
+
+    <select id="findByNo" resultMap="JournalMap">
+        SELECT <include refid="JournalColumns"/> FROM journal WHERE journal_no = #{journalNo}
+    </select>
+
+    <select id="findLatestByBizNo" resultType="java.util.LinkedHashMap">
+        SELECT journal_no AS journalNo, biz_date AS bizDate, journal_type AS journalType, biz_no AS bizNo,
+               client_id AS clientId, trace_id AS traceId, recorded_at AS recordedAt
+        FROM journal
+        WHERE biz_no = #{bizNo}
+        <if test="journalType != null and journalType != ''">
+            AND journal_type = #{journalType}
+        </if>
+        ORDER BY recorded_at DESC, journal_no DESC
+        LIMIT 1
+    </select>
+</mapper>

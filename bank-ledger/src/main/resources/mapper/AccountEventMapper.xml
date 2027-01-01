@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bank.ledger.repository.AccountEventMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="eventId">
+        INSERT INTO account_event (account_id, event_type, before_status, after_status, operator_ref, reason, occurred_at)
+        VALUES (#{accountId}, #{eventType}, #{beforeStatus}, #{afterStatus}, #{operatorRef}, #{reason}, #{occurredAt})
+    </insert>
+
+    <select id="findById" resultType="java.util.LinkedHashMap">
+        SELECT event_id AS eventId, account_id AS accountId, event_type AS eventType,
+               before_status AS beforeStatus, after_status AS afterStatus, operator_ref AS operatorRef,
+               reason, occurred_at AS occurredAt
+        FROM account_event WHERE event_id = #{eventId}
+    </select>
+</mapper>

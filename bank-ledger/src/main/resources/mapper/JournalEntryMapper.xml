@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bank.ledger.repository.JournalEntryMapper">
+
+    <resultMap id="JournalEntryMap" type="com.example.bank.ledger.repository.entity.JournalEntryEntity">
+        <id column="journal_no" property="journalNo"/>
+        <id column="line_no" property="lineNo"/>
+        <result column="account_id" property="accountId"/>
+        <result column="side" property="side"/>
+        <result column="amount_fen" property="amountFen"/>
+        <result column="sign" property="sign"/>
+        <result column="currency" property="currency"/>
+        <result column="biz_date" property="bizDate"/>
+    </resultMap>
+
+    <sql id="EntryColumns">
+        journal_no, line_no, account_id, side, amount_fen, sign, currency, biz_date
+    </sql>
+
+    <insert id="insert">
+        INSERT INTO journal_entry (journal_no, line_no, account_id, side, amount_fen, sign, currency, biz_date)
+        VALUES (#{journalNo}, #{lineNo}, #{accountId}, #{side}, #{amountFen}, #{sign}, #{currency}, #{bizDate})
+    </insert>
+
+    <select id="findByJournalNo" resultMap="JournalEntryMap">
+        SELECT <include refid="EntryColumns"/>
+        FROM journal_entry
+        WHERE journal_no = #{journalNo}
+        ORDER BY line_no
+    </select>
+
+    <select id="findPageByAccount" resultType="java.util.LinkedHashMap">
+        SELECT e.journal_no AS journalNo, e.line_no AS lineNo, e.biz_date AS bizDate,
+               j.journal_type AS journalType, j.biz_no AS bizNo, e.side AS side,
+               e.amount_fen AS amountFen, e.sign AS sign, e.currency AS currency,
+               a.normal_side AS normalSide, j.recorded_at AS recordedAt
+        FROM journal_entry e
+        JOIN journal j ON j.journal_no = e.journal_no
+        JOIN account a ON a.account_id = e.account_id
+        WHERE e.account_id = #{accountId}
+        <if test="fromDate != null">
+            AND e.biz_date &gt;= #{fromDate}
+        </if>
+        <if test="toDate != null">
+            AND e.biz_date &lt;= #{toDate}
+        </if>
+        <if test="cursorBizDate != null">
+            AND (e.biz_date &gt; #{cursorBizDate}
+                 OR (e.biz_date = #{cursorBizDate} AND e.journal_no &gt; #{cursorJournalNo})
+                 OR (e.biz_date = #{cursorBizDate} AND e.journal_no = #{cursorJournalNo} AND e.line_no &gt; #{cursorLineNo}))
+        </if>
+        ORDER BY e.biz_date ASC, e.journal_no ASC, e.line_no ASC
+        LIMIT #{limit}
+    </select>
+</mapper>

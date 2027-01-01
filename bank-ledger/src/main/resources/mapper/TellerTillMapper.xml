@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bank.ledger.repository.TellerTillMapper">
+
+    <sql id="TillColumns">
+        till_id AS tillId, teller_ref AS tellerRef, currency, cash_account_id AS cashAccountId, status,
+        created_at AS createdAt, updated_at AS updatedAt, version
+    </sql>
+
+    <insert id="insert">
+        INSERT INTO teller_till (till_id, teller_ref, currency, cash_account_id, status, created_at, updated_at, version)
+        VALUES (#{tillId}, #{tellerRef}, #{currency}, #{cashAccountId}, #{status}, #{createdAt}, #{updatedAt}, 0)
+    </insert>
+
+    <select id="findById" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="TillColumns"/> FROM teller_till WHERE till_id = #{tillId}
+    </select>
+
+    <select id="lockById" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="TillColumns"/> FROM teller_till WHERE till_id = #{tillId} FOR UPDATE
+    </select>
+</mapper>

@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: bank-clearing
+
+server:
+  # 本地只监听回环地址；端口可用环境变量覆盖
+  address: 127.0.0.1
+  port: ${BANK_CLEARING_PORT:18085}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never

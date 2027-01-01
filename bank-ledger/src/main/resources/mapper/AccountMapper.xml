@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bank.ledger.repository.AccountMapper">
+
+    <resultMap id="AccountMap" type="com.example.bank.ledger.repository.entity.AccountEntity">
+        <id column="account_id" property="accountId"/>
+        <result column="account_no" property="accountNo"/>
+        <result column="owner_type" property="ownerType"/>
+        <result column="customer_id" property="customerId"/>
+        <result column="product_code" property="productCode"/>
+        <result column="currency" property="currency"/>
+        <result column="subject_code" property="subjectCode"/>
+        <result column="normal_side" property="normalSide"/>
+        <result column="book_fen" property="bookFen"/>
+        <result column="frozen_fen" property="frozenFen"/>
+        <result column="status" property="status"/>
+        <result column="version" property="version"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="AccountColumns">
+        account_id, account_no, owner_type, customer_id, product_code, currency, subject_code, normal_side,
+        book_fen, frozen_fen, status, version, created_at, updated_at
+    </sql>
+
+    <insert id="insert">
+        INSERT INTO account (account_id, account_no, owner_type, customer_id, product_code, currency, subject_code,
+                             normal_side, book_fen, frozen_fen, status, version, created_at, updated_at)
+        VALUES (#{accountId}, #{accountNo}, #{ownerType}, #{customerId}, #{productCode}, #{currency}, #{subjectCode},
+                #{normalSide}, #{bookFen}, #{frozenFen}, #{status}, #{version}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <select id="findById" resultMap="AccountMap">
+        SELECT <include refid="AccountColumns"/> FROM account WHERE account_id = #{accountId}
+    </select>
+
+    <!-- 固定锁序：按 account_id 升序执行锁定读；所有写路径都经由此语句 -->
+    <select id="lockByIds" resultMap="AccountMap">
+        SELECT <include refid="AccountColumns"/>
+        FROM account
+        WHERE account_id IN
+        <foreach collection="accountIds" item="id" open="(" separator="," close=")">#{id}</foreach>
+        ORDER BY account_id
+        FOR UPDATE
+    </select>
+
+    <update id="updateBalance">
+        UPDATE account
+        SET book_fen = #{bookFen}, version = version + 1, updated_at = #{updatedAt}
+        WHERE account_id = #{accountId} AND version = #{expectedVersion}
+    </update>
+
+    <update id="updateFrozen">
+        UPDATE account
+        SET frozen_fen = #{frozenFen}, version = version + 1, updated_at = #{updatedAt}
+        WHERE account_id = #{accountId} AND version = #{expectedVersion}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE account
+        SET status = #{status}, version = version + 1, updated_at = #{updatedAt}
+        WHERE account_id = #{accountId} AND version = #{expectedVersion}
+    </update>
+</mapper>

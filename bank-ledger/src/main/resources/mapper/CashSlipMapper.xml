@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bank.ledger.repository.CashSlipMapper">
+
+    <sql id="SlipColumns">
+        slip_no AS slipNo, slip_type AS slipType, session_id AS sessionId, till_id AS tillId,
+        account_id AS accountId, amount_fen AS amountFen, currency, biz_date AS bizDate,
+        authorization_ref AS authorizationRef, status, delivery_state AS deliveryState,
+        delivery_confirmed_ref AS deliveryConfirmedRef, journal_no AS journalNo, discrepancy_id AS discrepancyId,
+        client_id AS clientId, created_at AS createdAt, updated_at AS updatedAt, version
+    </sql>
+
+    <insert id="insert">
+        INSERT INTO cash_slip (slip_no, slip_type, session_id, till_id, account_id, amount_fen, currency, biz_date,
+                               authorization_ref, status, delivery_state, delivery_confirmed_ref, journal_no,
+                               discrepancy_id, client_id, created_at, updated_at, version)
+        VALUES (#{slipNo}, #{slipType}, #{sessionId}, #{tillId}, #{accountId}, #{amountFen}, #{currency}, #{bizDate},
+                #{authorizationRef}, #{status}, #{deliveryState}, #{deliveryConfirmedRef}, #{journalNo},
+                NULL, #{clientId}, #{createdAt}, #{updatedAt}, 0)
+    </insert>
+
+    <select id="findBySlipNo" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="SlipColumns"/> FROM cash_slip WHERE slip_no = #{slipNo}
+    </select>
+
+    <select id="lockBySlipNo" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="SlipColumns"/> FROM cash_slip WHERE slip_no = #{slipNo} FOR UPDATE
+    </select>
+
+    <update id="updateDelivery">
+        UPDATE cash_slip
+        SET delivery_state = #{deliveryState}, delivery_confirmed_ref = #{deliveryConfirmedRef},
+            discrepancy_id = #{discrepancyId}, version = version + 1, updated_at = #{updatedAt}
+        WHERE slip_no = #{slipNo} AND version = #{expectedVersion}
+    </update>
+
+    <select id="lockBySessionId" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="SlipColumns"/> FROM cash_slip WHERE session_id = #{sessionId} ORDER BY slip_no FOR UPDATE
+    </select>
+
+    <select id="lockByAccountId" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="SlipColumns"/> FROM cash_slip WHERE account_id = #{accountId} ORDER BY slip_no FOR UPDATE
+    </select>
+</mapper>

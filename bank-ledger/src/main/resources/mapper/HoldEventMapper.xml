@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bank.ledger.repository.HoldEventMapper">
+
+    <insert id="insert">
+        INSERT INTO hold_event (hold_no, seq, event_type, before_state, after_state, actor, trace_id, detail, occurred_at)
+        VALUES (#{holdNo}, #{seq}, #{eventType}, #{beforeState}, #{afterState}, #{actor}, #{traceId}, #{detail}, #{occurredAt})
+    </insert>
+
+    <select id="nextSeq" resultType="int">
+        SELECT COALESCE(MAX(seq), 0) + 1 FROM hold_event WHERE hold_no = #{holdNo}
+    </select>
+</mapper>

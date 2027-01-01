@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bank.ledger.repository.TillCountMapper">
+
+    <sql id="CountColumns">
+        count_id AS countId, session_id AS sessionId, till_id AS tillId, counted_fen AS countedFen,
+        book_fen AS bookFen, difference_fen AS differenceFen, request_no AS requestNo, created_at AS createdAt
+    </sql>
+
+    <insert id="insert">
+        INSERT INTO till_count (count_id, session_id, till_id, counted_fen, book_fen, difference_fen, request_no, created_at)
+        VALUES (#{countId}, #{sessionId}, #{tillId}, #{countedFen}, #{bookFen}, #{differenceFen}, #{requestNo}, #{createdAt})
+    </insert>
+
+    <select id="findById" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="CountColumns"/> FROM till_count WHERE count_id = #{countId}
+    </select>
+
+    <select id="findBySessionId" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="CountColumns"/> FROM till_count WHERE session_id = #{sessionId}
+    </select>
+</mapper>

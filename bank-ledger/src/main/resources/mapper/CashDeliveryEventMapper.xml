@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bank.ledger.repository.CashDeliveryEventMapper">
+
+    <insert id="insert">
+        INSERT INTO cash_delivery_event (slip_no, seq, outcome, confirmation_ref, request_no, actor, trace_id, occurred_at)
+        VALUES (#{slipNo}, #{seq}, #{outcome}, #{confirmationRef}, #{requestNo}, #{actor}, #{traceId}, #{occurredAt})
+    </insert>
+
+    <select id="nextSeq" resultType="int">
+        SELECT COALESCE(MAX(seq), 0) + 1 FROM cash_delivery_event WHERE slip_no = #{slipNo}
+    </select>
+</mapper>

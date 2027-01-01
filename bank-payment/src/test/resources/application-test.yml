@@ -1,0 +1,18 @@
+# A06 tests use a dedicated isolated bank_payment_test schema supplied by env (outside repository).
+# No H2 fallback and no production database default.
+spring:
+  datasource:
+    url: ${BANK_PAYMENT_TEST_DB_URL}
+    username: ${BANK_PAYMENT_TEST_DB_USER}
+    password: ${BANK_PAYMENT_TEST_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 12
+      connection-timeout: 2500
+bank:
+  auth:
+    enforce: false
+  payroll:
+    mq:
+      enabled: false
+    recovery:
+      enabled: false

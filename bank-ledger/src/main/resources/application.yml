@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: bank-ledger
+  datasource:
+    # 运行时使用最小权限账号；连接信息与口令一律来自环境变量，不在仓库中保存口令
+    url: "${BANK_LEDGER_DB_URL:jdbc:mysql://127.0.0.1:3306/bank_ledger?connectionTimeZone=UTC&characterEncoding=utf8&sslMode=DISABLED&allowPublicKeyRetrieval=true}"
+    username: ${BANK_LEDGER_DB_USER:bank_ledger_app}
+    password: ${BANK_LEDGER_DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: bank-ledger-pool
+      maximum-pool-size: 16
+      connection-timeout: 10000
+
+mybatis:
+  mapper-locations: classpath*:mapper/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    default-statement-timeout: 30
+
+server:
+  # 本地只监听回环地址；端口可用环境变量覆盖
+  address: 127.0.0.1
+  port: ${BANK_LEDGER_PORT:18082}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+# A04 身份与资源授权：正常运行默认强制鉴权（fail-closed）；密钥只由部署环境提供，缺省空值 => 503。
+bank:
+  auth:
+    enforce: ${BANK_AUTH_ENFORCE:true}
+    issuer: ${BANK_AUTH_ISSUER:bank-iam}
+    audience: ${BANK_AUTH_AUDIENCE:bank-ledger}
+    jwt-secret: ${BANK_AUTH_TOKEN_SECRET:}
+    internal-secret: ${BANK_AUTH_INTERNAL_SECRET:}
+    introspect-url: ${BANK_IAM_INTROSPECT_URL:http://127.0.0.1:18081/internal/v1/authz/introspect}
+  crypto:
+    # A05 敏感字段保护：受保护外部密钥目录（仅部署环境提供，仓库之外）；未配置且 require=true 时开户等敏感写入 fail-closed
+    key-dir: ${BANK_CRYPTO_KEY_DIR:}
+    owner: ${BANK_LEDGER_CRYPTO_OWNER:bank-ledger}
+    require: ${BANK_CRYPTO_REQUIRE:true}

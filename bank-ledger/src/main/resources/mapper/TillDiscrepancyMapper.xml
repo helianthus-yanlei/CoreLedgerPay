@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bank.ledger.repository.TillDiscrepancyMapper">
+
+    <sql id="DiscrepancyColumns">
+        discrepancy_id AS discrepancyId, kind, status, till_id AS tillId, session_id AS sessionId,
+        slip_no AS slipNo, count_id AS countId, amount_fen AS amountFen, detail, created_at AS createdAt
+    </sql>
+
+    <insert id="insert">
+        INSERT INTO till_discrepancy (discrepancy_id, kind, status, till_id, session_id, slip_no, count_id, amount_fen, detail, created_at)
+        VALUES (#{discrepancyId}, #{kind}, #{status}, #{tillId}, #{sessionId}, #{slipNo}, #{countId}, #{amountFen}, #{detail}, #{createdAt})
+    </insert>
+
+    <select id="findById" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="DiscrepancyColumns"/> FROM till_discrepancy WHERE discrepancy_id = #{discrepancyId}
+    </select>
+
+    <select id="findBySlipNo" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="DiscrepancyColumns"/> FROM till_discrepancy WHERE slip_no = #{slipNo}
+    </select>
+
+    <select id="findByCountId" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="DiscrepancyColumns"/> FROM till_discrepancy WHERE count_id = #{countId}
+    </select>
+
+    <select id="findPendingByAccountId" resultType="java.util.LinkedHashMap">
+        SELECT d.discrepancy_id AS discrepancyId, d.kind, d.status, d.till_id AS tillId, d.session_id AS sessionId,
+               d.slip_no AS slipNo, d.count_id AS countId, d.amount_fen AS amountFen, d.detail, d.created_at AS createdAt
+        FROM till_discrepancy d
+        JOIN cash_slip s ON s.slip_no = d.slip_no
+        WHERE s.account_id = #{accountId} AND d.status = 'PENDING'
+        ORDER BY d.discrepancy_id
+    </select>
+</mapper>

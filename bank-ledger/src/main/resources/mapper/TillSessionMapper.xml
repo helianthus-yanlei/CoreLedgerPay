@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bank.ledger.repository.TillSessionMapper">
+
+    <sql id="SessionColumns">
+        session_id AS sessionId, till_id AS tillId, teller_ref AS tellerRef, biz_date AS bizDate, status,
+        opened_at AS openedAt, closed_at AS closedAt, counted_fen AS countedFen,
+        book_fen_at_close AS bookFenAtClose, difference_fen AS differenceFen
+    </sql>
+
+    <insert id="insert">
+        INSERT INTO till_session (session_id, till_id, teller_ref, biz_date, status, opened_at)
+        VALUES (#{sessionId}, #{tillId}, #{tellerRef}, #{bizDate}, #{status}, #{openedAt})
+    </insert>
+
+    <select id="findById" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="SessionColumns"/> FROM till_session WHERE session_id = #{sessionId}
+    </select>
+
+    <select id="lockById" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="SessionColumns"/> FROM till_session WHERE session_id = #{sessionId} FOR UPDATE
+    </select>
+
+    <select id="findOpenByTillId" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="SessionColumns"/> FROM till_session WHERE till_id = #{tillId} AND status = 'OPEN'
+    </select>
+
+    <update id="close">
+        UPDATE till_session
+        SET status = 'CLOSED', closed_at = #{closedAt}, counted_fen = #{countedFen},
+            book_fen_at_close = #{bookFen}, difference_fen = #{differenceFen}
+        WHERE session_id = #{sessionId} AND status = 'OPEN'
+    </update>
+</mapper>

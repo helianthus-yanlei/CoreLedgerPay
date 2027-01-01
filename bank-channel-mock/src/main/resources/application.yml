@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: bank-channel-mock
+
+server:
+  # 本地只监听回环地址；端口可用环境变量覆盖
+  address: 127.0.0.1
+  port: ${BANK_CHANNEL_MOCK_PORT:18084}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+
+# A05 模拟渠道报文：密钥目录仅部署/运行时临时目录；状态文件保存业务幂等结果（仅摘要/掩码，无明文），置于仓库外。
+bank:
+  crypto:
+    key-dir: ${BANK_CRYPTO_KEY_DIR:}
+    owner: ${BANK_CRYPTO_OWNER:bank-channel-mock}
+  channel:
+    channel-id: bank-channel-mock
+    allowed-sender: bank-payment
+    allowed-business: bank-payment
+    state-file: ${BANK_CHANNEL_STATE_FILE:}

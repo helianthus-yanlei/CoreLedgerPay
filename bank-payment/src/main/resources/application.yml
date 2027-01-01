@@ -1,0 +1,75 @@
+spring:
+  application:
+    name: bank-payment
+  datasource:
+    # Runtime uses an isolated payment schema and least-privilege account; credentials come only from env.
+    url: "${BANK_PAYMENT_DB_URL:jdbc:mysql://127.0.0.1:3306/bank_payment?connectionTimeZone=UTC&characterEncoding=utf8&sslMode=DISABLED&allowPublicKeyRetrieval=true}"
+    username: ${BANK_PAYMENT_DB_USER:bank_payment_app}
+    password: ${BANK_PAYMENT_DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: bank-payment-pool
+      maximum-pool-size: 12
+      connection-timeout: 2500
+      validation-timeout: 1000
+      # Keep health/startup independent; business paths fail closed/Unknown until DB is available.
+      initialization-fail-timeout: -1
+
+server:
+  # 本地只监听回环地址；端口可用环境变量覆盖
+  address: 127.0.0.1
+  port: ${BANK_PAYMENT_PORT:18083}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+  health:
+    db:
+      enabled: false
+
+# A05 模拟渠道报文：密钥目录仅部署/运行时临时目录；渠道证书用于 HTTPS 服务端身份校验（PEM）。缺省空值 => 调用 fail-closed。
+bank:
+  crypto:
+    key-dir: ${BANK_CRYPTO_KEY_DIR:}
+    owner: ${BANK_CRYPTO_OWNER:bank-payment}
+  payment:
+    channel-owner: bank-channel-mock
+    channel-id: bank-channel-mock
+    channel-base-url: ${BANK_CHANNEL_BASE_URL:https://127.0.0.1:18084}
+    channel-ca-file: ${BANK_CHANNEL_CA_FILE:}
+  auth:
+    enforce: ${BANK_PAYROLL_AUTH_ENFORCE:true}
+    issuer: ${BANK_AUTH_ISSUER:bank-iam}
+    audience: ${BANK_PAYMENT_AUTH_AUDIENCE:bank-payment}
+    jwt-secret: ${BANK_AUTH_TOKEN_SECRET:}
+    internal-secret: ${BANK_AUTH_INTERNAL_SECRET:}
+    introspect-url: ${BANK_IAM_INTROSPECT_URL:http://127.0.0.1:18081/internal/v1/authz/introspect}
+  payroll:
+    ledger-base-url: ${BANK_LEDGER_URI:http://127.0.0.1:18082}
+    mq:
+      # Fail-closed: when disabled, POST /v1/payroll-batches returns 503 and never silently accepts into memory.
+      enabled: ${BANK_PAYROLL_MQ_ENABLED:false}
+      namesrv-addr: ${BANK_ROCKETMQ_NAMESRV:127.0.0.1:9876}
+      topic: ${BANK_PAYROLL_TOPIC:BANK_PAYROLL_BATCH_V1}
+      producer-group: ${BANK_PAYROLL_PRODUCER_GROUP:bank-payment-payroll-tx-v1}
+      consumer-group: ${BANK_PAYROLL_CONSUMER_GROUP:bank-payment-payroll-distributor-v1}
+      send-timeout-ms: ${BANK_PAYROLL_MQ_SEND_TIMEOUT_MS:5000}
+      consume-min-threads: ${BANK_PAYROLL_MQ_CONSUME_MIN_THREADS:1}
+      consume-max-threads: ${BANK_PAYROLL_MQ_CONSUME_MAX_THREADS:1}
+    recovery:
+      enabled: ${BANK_PAYROLL_RECOVERY_ENABLED:false}
+      stale-seconds: ${BANK_PAYROLL_RECOVERY_STALE_SECONDS:120}
+      scan-interval-ms: ${BANK_PAYROLL_RECOVERY_SCAN_INTERVAL_MS:5000}
+      batch-limit: ${BANK_PAYROLL_RECOVERY_BATCH_LIMIT:50}
+    test:
+      # Test-only fault controls; all default to inert values and are never enabled by main config.
+      stop-after-distributed-items: ${BANK_PAYROLL_TEST_STOP_AFTER_ITEMS:0}
+      delay-before-send-ms: ${BANK_PAYROLL_TEST_DELAY_BEFORE_SEND_MS:0}
+      item-delay-ms: ${BANK_PAYROLL_TEST_ITEM_DELAY_MS:0}
+      unknown-after-commit-prefix: ${BANK_PAYROLL_TEST_UNKNOWN_AFTER_COMMIT_PREFIX:}

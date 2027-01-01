@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bank.ledger.repository.TransferOrderMapper">
+
+    <insert id="insert">
+        INSERT INTO transfer_order (payer_account_id, transfer_no, journal_no, client_id, request_digest, created_at, updated_at)
+        VALUES (#{payerAccountId}, #{transferNo}, #{journalNo}, #{clientId}, #{requestDigest}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="updateJournal">
+        UPDATE transfer_order
+        SET journal_no = #{journalNo}, updated_at = #{updatedAt}
+        WHERE payer_account_id = #{payerAccountId} AND transfer_no = #{transferNo} AND journal_no IS NULL
+    </update>
+
+    <select id="findByPayerAndTransferNo" resultType="java.util.LinkedHashMap">
+        SELECT payer_account_id AS payerAccountId, transfer_no AS transferNo, journal_no AS journalNo,
+               client_id AS clientId, request_digest AS requestDigest, created_at AS createdAt, updated_at AS updatedAt
+        FROM transfer_order
+        WHERE payer_account_id = #{payerAccountId} AND transfer_no = #{transferNo}
+    </select>
+</mapper>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.bank.ledger.repository.LedgerCommandMapper">
+
+    <resultMap id="LedgerCommandMap" type="com.example.bank.ledger.repository.entity.LedgerCommandEntity">
+        <id column="client_id" property="clientId"/>
+        <id column="action" property="action"/>
+        <id column="biz_no" property="bizNo"/>
+        <result column="request_digest" property="requestDigest"/>
+        <result column="result_ref" property="resultRef"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="CommandColumns">
+        client_id, action, biz_no, request_digest, result_ref, created_at, updated_at
+    </sql>
+
+    <insert id="insert">
+        INSERT INTO ledger_command (client_id, action, biz_no, request_digest, result_ref, created_at, updated_at)
+        VALUES (#{clientId}, #{action}, #{bizNo}, #{requestDigest}, #{resultRef}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <select id="find" resultMap="LedgerCommandMap">
+        SELECT <include refid="CommandColumns"/>
+        FROM ledger_command
+        WHERE client_id = #{clientId} AND action = #{action} AND biz_no = #{bizNo}
+    </select>
+
+    <update id="updateResultRef">
+        UPDATE ledger_command
+        SET result_ref = #{resultRef}, updated_at = #{updatedAt}
+        WHERE client_id = #{clientId} AND action = #{action} AND biz_no = #{bizNo}
+    </update>
+</mapper>

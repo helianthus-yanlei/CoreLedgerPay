@@ -1,0 +1,47 @@
+spring:
+  application:
+    name: bank-iam
+  autoconfigure:
+    # 关闭 Spring Security 默认内存用户与随机生成口令日志（本服务鉴权由控制器按短期令牌显式执行）
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  datasource:
+    # 运行账号与口令仅从环境变量读取；IAM 独立 schema，不与 ledger 共库表
+    url: "${BANK_IAM_DB_URL:jdbc:mysql://127.0.0.1:3306/bank_iam?connectionTimeZone=UTC&characterEncoding=utf8&sslMode=DISABLED&allowPublicKeyRetrieval=true}"
+    username: ${BANK_IAM_DB_USER:bank_iam_app}
+    password: ${BANK_IAM_DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      pool-name: bank-iam-pool
+      maximum-pool-size: 8
+      connection-timeout: 5000
+      # 不强制启动时连通数据库：健康检查不依赖 DB，业务访问时再取连接（数据表由独立迁移建立）
+      initialization-fail-timeout: -1
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+
+server:
+  address: 127.0.0.1
+  port: ${BANK_IAM_PORT:18081}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
+  health:
+    db:
+      enabled: false
+
+# 令牌签名/内部调用密钥仅由部署环境提供（不得有默认值或测试密钥）。缺省空值 => 相关接口 fail-closed 503。
+bank:
+  iam:
+    issuer: ${BANK_AUTH_ISSUER:bank-iam}
+    jwt-secret: ${BANK_AUTH_TOKEN_SECRET:}
+    internal-secret: ${BANK_AUTH_INTERNAL_SECRET:}
+    audience: ${BANK_AUTH_AUDIENCE:bank-gateway,bank-ledger,bank-iam}
+    token-ttl-seconds: ${BANK_IAM_TOKEN_TTL_SECONDS:300}
